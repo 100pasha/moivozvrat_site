@@ -4,7 +4,7 @@
 
 - [index.html](index.html) — лендинг, тексты и кнопки.
 - [blog/](blog/) — страница блога и десять отдельных HTML-статей о возврате страховки.
-- [offer.html](offer.html) и [privacy.html](privacy.html) — оферта и политика из предыдущей версии сайта.
+- [offer.html](offer.html), [privacy.html](privacy.html) и [consent.html](consent.html) — оферта, политика и согласие на обработку данных; соответствуют работе бота с ИИ, ЮKassa и чеками.
 - [static/](static/) — оформление, шрифты, фото, логотип, иконки и Яндекс Метрика.
 - `favicon.ico` — иконка для вкладки браузера.
 
