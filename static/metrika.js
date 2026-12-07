@@ -14,16 +14,18 @@
     link.addEventListener("click", (event) => {
       if (event.defaultPrevented) return;
       const { goal, placement } = link.dataset;
-      if (!window.ym.a && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      const attribution = window.moivozvratAttribution;
+      const canWait = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+      const waitForAnalytics = !window.ym.a;
+      if (canWait && (waitForAnalytics || attribution?.pending)) {
         event.preventDefault();
-        let followed = false;
-        const follow = () => {
-          if (followed) return;
-          followed = true;
-          location.assign(link.href);
-        };
-        setTimeout(follow, 240);
-        window.ym(id, "reachGoal", goal, { placement }, follow);
+        const analyticsDone = new Promise((resolve) => {
+          window.ym(id, "reachGoal", goal, { placement }, resolve);
+          if (!waitForAnalytics) resolve();
+        });
+        const deadline = new Promise((resolve) => setTimeout(resolve, attribution?.pending ? 750 : 240));
+        Promise.race([Promise.all([analyticsDone, attribution?.ready]), deadline])
+          .then(() => location.assign(link.href));
         return;
       }
       window.ym(id, "reachGoal", goal, { placement });
