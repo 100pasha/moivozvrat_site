@@ -30,11 +30,14 @@
   let opener = null;
   const choices = dialog.querySelectorAll(".messenger-choice");
 
+  // Видимая ссылка ведёт прямо в мессенджер — так клик видит автоцель Метрики «Переход в мессенджер».
+  // Сам переход идёт через сервер атрибуции, если визит зарегистрирован (адрес в data-target).
   const fill = () => {
     const attribution = window.moivozvratAttribution;
     for (const choice of choices) {
       const name = choice.dataset.messenger;
-      choice.href = attribution?.id && attribution.registered ? `${api}/${name}/${attribution.id}` : direct[name];
+      choice.href = direct[name];
+      choice.dataset.target = attribution?.id && attribution.registered ? `${api}/${name}/${attribution.id}` : direct[name];
     }
   };
 
@@ -51,7 +54,7 @@
         dialog.showModal();
       } catch {
         // Окно не открылось: не теряем человека, ведём в Telegram.
-        location.assign(choices[0].href);
+        location.assign(choices[0].dataset.target || choices[0].href);
       }
     }, true);
   }
@@ -59,14 +62,14 @@
   for (const choice of choices) {
     choice.addEventListener("click", (event) => {
       goal(choice.dataset.messenger + "_open", placement);
-      const attribution = window.moivozvratAttribution;
-      if (!attribution?.pending) return;
-      // Визит ещё регистрируется: ждём не дольше 0,75 с, чтобы метка источника не потерялась.
+      // Открытие в новой вкладке (Ctrl/Cmd/колёсико) — оставляем прямую ссылку как есть.
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      Promise.race([attribution.ready, new Promise((resolve) => setTimeout(resolve, 750))]).then(() => {
-        fill();
-        location.assign(choice.href);
-      });
+      const attribution = window.moivozvratAttribution;
+      const go = () => { fill(); location.assign(choice.dataset.target || choice.href); };
+      if (!attribution?.pending) return go();
+      // Визит ещё регистрируется: ждём не дольше 0,75 с, чтобы метка источника не потерялась.
+      Promise.race([attribution.ready, new Promise((resolve) => setTimeout(resolve, 750))]).then(go);
     });
   }
 
