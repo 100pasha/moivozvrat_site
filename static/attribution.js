@@ -28,6 +28,7 @@
   }
 
   let pending = true;
+  let registered = false;
   const ready = fetch(api + "/visit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -36,6 +37,7 @@
     keepalive: true,
   }).then((response) => {
     if (response.ok) {
+      registered = true;
       for (const link of links) link.href = api + "/telegram/" + visit.id;
     }
   }).catch(() => {
@@ -44,6 +46,8 @@
 
   window.moivozvratAttribution = {
     get pending() { return pending; },
+    get registered() { return registered; },
+    id: visit.id,
     ready,
   };
 })();
