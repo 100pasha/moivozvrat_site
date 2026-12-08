@@ -59,6 +59,8 @@
   for (const choice of choices) {
     choice.addEventListener("click", (event) => {
       goal(choice.dataset.messenger + "_open", placement);
+      // Общая цель «Переход в мессенджер»: одна на все мессенджеры, в том числе будущие.
+      goal("messenger_open", placement);
       const attribution = window.moivozvratAttribution;
       if (!attribution?.pending) return;
       // Визит ещё регистрируется: ждём не дольше 0,75 с, чтобы метка источника не потерялась.
