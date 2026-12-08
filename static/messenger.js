@@ -20,8 +20,8 @@
         <h2 id="messenger-title">Где вам удобнее продолжить?</h2>
         <button class="messenger-close" value="close" aria-label="Закрыть">×</button>
       </div>
-      <a class="messenger-choice" data-messenger="telegram" rel="noopener"><strong>Telegram</strong><span>Откроется бот «Мой Возврат»</span></a>
-      <a class="messenger-choice" data-messenger="max" rel="noopener"><strong>Max</strong><span>Откроется бот «Мой Возврат»</span></a>
+      <a class="messenger-choice" data-messenger="telegram" rel="noopener"><i class="messenger-logo" aria-hidden="true"></i><strong>Telegram</strong><span>Откроется бот «Мой Возврат»</span></a>
+      <a class="messenger-choice" data-messenger="max" rel="noopener"><i class="messenger-logo" aria-hidden="true"></i><strong>Max</strong><span>Откроется бот «Мой Возврат»</span></a>
       <p>Везде один и тот же помощник. Предварительный расчёт бесплатный.</p>
     </form>`;
   document.body.appendChild(dialog);
