@@ -47,7 +47,12 @@
       opener = button;
       goal("start_open", placement);
       fill();
-      dialog.showModal();
+      try {
+        dialog.showModal();
+      } catch {
+        // Окно не открылось: не теряем человека, ведём в Telegram.
+        location.assign(choices[0].href);
+      }
     }, true);
   }
 
