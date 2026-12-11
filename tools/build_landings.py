@@ -236,7 +236,8 @@ def cta(depth, placement, label="Узнать сумму возврата"):
 # и вручную обновить блок на главной (index.html).
 REVIEWS = [
     {"video": "static/reviews/ignatovich.mp4", "poster": "static/reviews/ignatovich.webp",
-     "name": "Игнатович Наталья Юрьевна", "date": "10 декабря 2026"},
+     "name": "Игнатович Наталья Юрьевна", "date": "10 декабря 2026",
+     "quote": "С помощью чата МойВозврат мне Сбербанк вернул 28 470 руб за неиспользованную страховку"},
 ]
 
 def reviews_html(depth):
@@ -244,7 +245,7 @@ def reviews_html(depth):
         f'<figure class="review-card"><video class="review-video" controls playsinline preload="none" '
         f'poster="{rel(depth, rv["poster"])}" width="540" height="960">'
         f'<source src="{rel(depth, rv["video"])}" type="video/mp4"></video>'
-        f'<figcaption><strong>{E(rv["name"])}</strong><span>Возврат получен {E(rv["date"])}</span></figcaption></figure>'
+        f'<figcaption><blockquote>«{E(rv["quote"]).replace(" 470 ", "&nbsp;470&nbsp;")}»</blockquote><strong>{E(rv["name"])}</strong><span>Возврат получен {E(rv["date"])}</span></figcaption></figure>'
         for rv in REVIEWS)
     return ('<section id="reviews" class="landing-section reviews">\n'
             '    <div class="section-title"><h2>Отзывы клиентов</h2><p>Люди, которые уже вернули деньги с помощью сервиса.</p></div>\n'
