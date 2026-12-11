@@ -232,6 +232,25 @@ def rel(depth, path):
 def cta(depth, placement, label="Узнать сумму возврата"):
     return f'<a class="button button-primary" href="{TG}" data-goal="telegram_open" data-placement="{placement}">{E(label)} <span class="cta-arrow" aria-hidden="true">→</span></a>'
 
+# Отзывы клиентов. Новый отзыв — новая запись в списке, затем пересобрать страницы
+# и вручную обновить блок на главной (index.html).
+REVIEWS = [
+    {"video": "static/reviews/ignatovich.mp4", "poster": "static/reviews/ignatovich.webp",
+     "name": "Игнатович Наталья Юрьевна", "date": "10 декабря 2026"},
+]
+
+def reviews_html(depth):
+    cards = "".join(
+        f'<figure class="review-card"><video class="review-video" controls playsinline preload="none" '
+        f'poster="{rel(depth, rv["poster"])}" width="540" height="960">'
+        f'<source src="{rel(depth, rv["video"])}" type="video/mp4"></video>'
+        f'<figcaption><strong>{E(rv["name"])}</strong><span>Возврат получен {E(rv["date"])}</span></figcaption></figure>'
+        for rv in REVIEWS)
+    return ('<section id="reviews" class="landing-section reviews">\n'
+            '    <div class="section-title"><h2>Отзывы клиентов</h2><p>Люди, которые уже вернули деньги с помощью сервиса.</p></div>\n'
+            f'    <div class="review-grid">{cards}</div>\n'
+            '  </section>')
+
 def calc_html(mode, slug, depth):
     pl = "lp_" + slug.replace("/", "_") + "_calc"
     if mode == "prop":
@@ -309,7 +328,7 @@ def render(p):
 <header class="site-header wrap">
   <a class="brand" href="{r("index.html")}" aria-label="Мой Возврат, на главную"><img class="brand-icon" src="{r("static/brand-mark.png")}" width="38" height="38" alt=""> Мой Возврат</a>
   <nav class="site-nav home-nav" aria-label="Навигация по сайту">
-    <a href="#how">Как помогаем</a><a href="#faq">Вопросы</a><a class="nav-blog" href="{r("blog/")}">Блог</a>
+    <a href="#how">Как помогаем</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a class="nav-blog" href="{r("blog/")}">Блог</a>
   </nav>
   <div class="header-action">{cta(depth, pl + "_header", "Начать возврат").replace("button-primary", "button-outline")}</div>
 </header>
@@ -351,6 +370,8 @@ def render(p):
       </div>
     </div>
   </section>
+
+  {reviews_html(depth)}
 
   <section class="landing-section">
     <div class="section-title"><h2>{GROUP_TITLE[p["kind"]]}</h2></div>
