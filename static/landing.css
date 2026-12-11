@@ -145,3 +145,4 @@
 .review-card strong { font-size: 17px; line-height: 1.25 }
 .review-card span { color: #5b6770; font-size: 14px }
 @media (max-width: 640px) { .review-grid { grid-template-columns: minmax(0, 320px); justify-content: center } }
+.review-card blockquote { margin: 0 0 8px; font-size: 17px; line-height: 1.35; font-weight: 600; color: #202f3b }
