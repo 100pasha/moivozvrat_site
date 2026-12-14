@@ -7,8 +7,21 @@
   const api = "https://app.moivozvrat.ru/attribution";
   const direct = { telegram: "https://t.me/moivozvrat_bot", max: "https://max.ru/id771888304488_bot" };
   const counter = Number(document.querySelector("script[data-counter]")?.dataset.counter);
+  // Ошибка счётчика или аналитики не должна мешать переходу: всё необязательное обёрнуто в try.
   const goal = (name, placement) => {
-    if (counter && window.ym) window.ym(counter, "reachGoal", name, { placement });
+    try {
+      if (counter && window.ym) window.ym(counter, "reachGoal", name, { placement });
+    } catch {
+      // Счётчик сломан или заблокирован: идём дальше.
+    }
+  };
+  // Шаги окна выбора считаются на нашем сервере (без персональных данных): по ним видно, где теряются люди.
+  const step = (name) => {
+    try {
+      navigator.sendBeacon(`${api}/step`, new Blob([JSON.stringify({ step: name })], { type: "text/plain" }));
+    } catch {
+      // Не удалось отправить: не важно.
+    }
   };
 
   const dialog = document.createElement("dialog");
@@ -28,6 +41,7 @@
 
   let placement = "";
   let opener = null;
+  let chosen = false;
   const choices = dialog.querySelectorAll(".messenger-choice");
 
   const fill = () => {
@@ -45,33 +59,43 @@
       event.stopImmediatePropagation();
       placement = button.dataset.placement || "";
       opener = button;
+      chosen = false;
+      step("opener_click");
       goal("start_open", placement);
-      fill();
       try {
+        fill();
         dialog.showModal();
+        step("dialog_shown");
       } catch {
         // Окно не открылось: не теряем человека, ведём в Telegram.
-        location.assign(choices[0].href);
+        step("dialog_failed");
+        location.assign(direct.telegram);
       }
     }, true);
   }
 
   for (const choice of choices) {
     choice.addEventListener("click", (event) => {
+      chosen = true;
+      step("choice_" + choice.dataset.messenger);
       goal(choice.dataset.messenger + "_open", placement);
       // Общая цель «Переход в мессенджер»: одна на все мессенджеры, в том числе будущие.
       goal("messenger_open", placement);
       const attribution = window.moivozvratAttribution;
-      if (!attribution?.pending) return;
+      if (!attribution?.pending) { step("navigate"); return; }
       // Визит ещё регистрируется: ждём не дольше 0,75 с, чтобы метка источника не потерялась.
       event.preventDefault();
       Promise.race([attribution.ready, new Promise((resolve) => setTimeout(resolve, 750))]).then(() => {
         fill();
+        step("navigate");
         location.assign(choice.href);
       });
     });
   }
 
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", () => opener?.focus());
+  dialog.addEventListener("close", () => {
+    if (!chosen) step("dialog_closed");
+    opener?.focus();
+  });
 })();
