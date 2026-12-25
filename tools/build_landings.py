@@ -183,6 +183,11 @@ PAGES = [
     insurer_page("strakhovye/kapital-life", "Капитал Лайф", "«Капитал Лайф»"),
     insurer_page("strakhovye/maks", "МАКС", "МАКС"),
     insurer_page("strakhovye/alfastrakhovanie", "АльфаСтрахование", "«АльфаСтрахование-Жизнь»"),
+    insurer_page("strakhovye/sber-strakhovanie-zhizni", "Сбербанк страхование жизни", "«Сбербанк страхование жизни»"),
+    insurer_page("strakhovye/sovcombank-strakhovanie", "Совкомбанк страхование", "«Совкомбанк страхование»"),
+    insurer_page("strakhovye/vtb-strakhovanie", "ВТБ Страхование", "«ВТБ Страхование»"),
+    insurer_page("strakhovye/t-strakhovanie", "Т-Страхование", "«Т-Страхование»"),
+    insurer_page("strakhovye/absolut-strakhovanie", "Абсолют Страхование", "«Абсолют Страхование»"),
 
     # ---------- допуслуги ----------
     dop_page("pomosch-ryadom", "сертификат «Помощь рядом»",
