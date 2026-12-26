@@ -5,13 +5,15 @@
 Создаёт папки вида /alfa/index.html, /dopuslugi/pravokard/index.html и sitemap.xml.
 Тексты страниц правятся в списке PAGES ниже, после правки — запустить скрипт снова.
 """
-import html, os, datetime
+import html, os, datetime, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://moivozvrat.ru"
 COUNTER = "114915150"
 TG = "https://t.me/moivozvrat_bot"
 E = html.escape
+# Яндекс: адреса с рекламными метками — та же страница. Остальные поисковики строку пропускают.
+CLEAN_PARAM = "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid"
 
 # ---------- общие блоки текста ----------
 COMMON_FAQ = [
@@ -317,6 +319,9 @@ def render(p):
   <meta property="og:description" content="{E(p["desc"])}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SITE}/static/articles/dogovor.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="{r("static/favicon.ico")}" sizes="any">
   <link rel="icon" href="{r("static/favicon.png")}" type="image/png" sizes="192x192">
@@ -329,10 +334,11 @@ def render(p):
   <script defer src="{r("static/metrika.js")}" data-counter="{COUNTER}"></script>
   <script defer src="{r("static/calc.js")}"></script>
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{faq_ld}]}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Главная","item":"{SITE}/"}},{{"@type":"ListItem","position":2,"name":{jsonstr(p["title"])},"item":"{url}"}}]}}</script>
 </head>
 <body>
 <header class="site-header wrap">
-  <a class="brand" href="{r("index.html")}" aria-label="Мой Возврат, на главную"><img class="brand-icon" src="{r("static/brand-mark.png")}" width="38" height="38" alt=""> Мой Возврат</a>
+  <a class="brand" href="{r("")}" aria-label="Мой Возврат, на главную"><img class="brand-icon" src="{r("static/brand-mark.png")}" width="38" height="38" alt=""> Мой Возврат</a>
   <nav class="site-nav home-nav" aria-label="Навигация по сайту">
     <a href="#how">Как помогаем</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a class="nav-blog" href="{r("blog/")}">Блог</a>
   </nav>
@@ -342,7 +348,7 @@ def render(p):
 <main class="wrap landing lp">
   <section class="hero" aria-labelledby="headline">
     <div class="hero-copy">
-      <ul class="lp-crumbs" aria-label="Раздел"><li><a href="{r("index.html")}">Главная</a></li><li>{E(p["tag"])}</li></ul>
+      <ul class="lp-crumbs" aria-label="Раздел"><li><a href="{r("")}">Главная</a></li><li>{E(p["tag"])}</li></ul>
       <h1 id="headline">{E(p["h1"])} <span>{E(p["h1span"])}</span></h1>
       <p class="hero-intro">{E(p["intro"])}</p>
       <ul class="lp-points">{points}</ul>
@@ -407,7 +413,7 @@ def render(p):
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <div><a class="brand" href="{r("index.html")}"><img class="brand-icon" src="{r("static/brand-mark.png")}" width="38" height="38" alt=""> Мой Возврат</a><p>ИП Стоянов Павел Георгиевич<br>ИНН 771888304488 · ОГРНИП 326774600164773</p></div>
+    <div><a class="brand" href="{r("")}"><img class="brand-icon" src="{r("static/brand-mark.png")}" width="38" height="38" alt=""> Мой Возврат</a><p>ИП Стоянов Павел Георгиевич<br>ИНН 771888304488 · ОГРНИП 326774600164773</p></div>
     <div class="footer-links"><a href="{r("blog/")}">Блог</a><a href="{r("offer.html")}">Публичная оферта</a><a href="{r("privacy.html")}">Политика обработки данных</a><a href="{r("consent.html")}">Согласие на обработку данных</a><a href="https://t.me/Pavel_Stoyanov">Связаться с нами</a></div>
   </div>
 </footer>
@@ -419,20 +425,25 @@ def jsonstr(s):
     import json
     return json.dumps(s, ensure_ascii=False)
 
+def lastmod(path):
+    """Дата последнего изменения страницы: из git, а для ещё не сохранённых правок — сегодня."""
+    git = lambda *a: subprocess.run(["git", "-C", ROOT, *a, "--", path], capture_output=True, text=True).stdout.strip()
+    return (not git("status", "--porcelain") and git("log", "-1", "--format=%cs")) or datetime.date.today().isoformat()
+
 def main():
     for p in PAGES:
         d = os.path.join(ROOT, p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(render(p))
-    today = datetime.date.today().isoformat()
     urls = [""] + ["blog/"] + [f"blog/{x}" for x in sorted(os.listdir(os.path.join(ROOT, "blog"))) if x.endswith(".html") and x != "index.html"] + [p["slug"] + "/" for p in PAGES]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
-            f.write(f"  <url><loc>{SITE}/{u}</loc><lastmod>{today}</lastmod></url>\n")
+            page = u if u.endswith(".html") else u + "index.html"
+            f.write(f"  <url><loc>{SITE}/{u}</loc><lastmod>{lastmod(page)}</lastmod></url>\n")
         f.write("</urlset>\n")
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+        f.write(f"User-agent: *\nAllow: /\n{CLEAN_PARAM}\n\nSitemap: {SITE}/sitemap.xml\n")
     print(f"pages: {len(PAGES)}, sitemap urls: {len(urls)}")
 
 if __name__ == "__main__":
