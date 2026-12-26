@@ -397,7 +397,7 @@ def render(p):
 
   <section class="landing-section">
     <div class="section-title section-title-split"><h2>Подробнее в блоге</h2><a class="card-link" href="{r("blog/")}">Все статьи <span aria-hidden="true">→</span></a></div>
-    <div class="guide-list">{blog}</div>
+    <div class="guide-list">{blog}<a href="{r("keisy/")}"><span>Разборы реальных случаев</span><span class="cta-arrow" aria-hidden="true">→</span></a></div>
   </section>
 
   <section class="landing-section">
@@ -435,7 +435,7 @@ def main():
         d = os.path.join(ROOT, p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(render(p))
-    urls = [""] + ["blog/"] + [f"blog/{x}" for x in sorted(os.listdir(os.path.join(ROOT, "blog"))) if x.endswith(".html") and x != "index.html"] + [p["slug"] + "/" for p in PAGES]
+    urls = ["", "keisy/", "blog/"] + [f"blog/{x}" for x in sorted(os.listdir(os.path.join(ROOT, "blog"))) if x.endswith(".html") and x != "index.html"] + [p["slug"] + "/" for p in PAGES]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
