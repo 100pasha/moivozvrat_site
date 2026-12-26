@@ -47,3 +47,25 @@
   .blog-nav a:first-child { display: none }
   .article-cta .button { width: 100%; padding-inline: 8px }
 }
+
+.article-date { margin-top: 10px; font-size: 14px; color: var(--sub) }
+.article-image { display: block; width: 100%; height: auto; margin-bottom: 23px; border-radius: 11px }
+.article-toc { margin: 0 0 18px; padding: 15px 18px; border-radius: 11px; background: #f7f5ef; font-size: 16px }
+.article-text .article-toc ol { margin: 8px 0 0 }
+.article-text .article-toc li + li { margin-top: 3px }
+.article-example { padding: 14px 16px; border-left: 5px solid var(--amber); border-radius: 10px; background: #fbf6e6 }
+.article-text h2[id] { scroll-margin-top: 18px }
+.table-scroll { overflow-x: auto; margin: 0 0 16px }
+.table-scroll table { width: 100%; border-collapse: collapse; white-space: normal; font-size: 16px; line-height: 1.42 }
+.table-scroll :is(th, td) { padding: 10px 12px; white-space: normal; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.table-scroll th { background: #f7f5ef; font-size: 14px }
+.article-faq details { border-bottom: 1px solid var(--line); padding: 12px 0 }
+.article-faq summary { cursor: pointer; font-weight: 680 }
+.article-faq details p { margin: 9px 0 0 }
+.article-sources p { margin-top: 10px; color: var(--sub) }
+@media (max-width: 560px) { .table-scroll table { font-size: 14px } .table-scroll :is(th, td) { padding: 8px 6px } }
+.case-item + .case-item, .article-toc + .case-item { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line) }
+.article-text .case-item h2 { margin-top: 5px }
+.case-item { scroll-margin-top: 18px }
+.blog-cases { margin-top: 18px; font-weight: 700 }
+.blog-cases a { color: var(--green); text-decoration: underline; text-underline-offset: 3px }
