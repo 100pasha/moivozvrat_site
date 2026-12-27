@@ -5,7 +5,7 @@
 Создаёт папки вида /alfa/index.html, /dopuslugi/pravokard/index.html и sitemap.xml.
 Тексты страниц правятся в списке PAGES ниже, после правки — запустить скрипт снова.
 """
-import html, os, datetime, subprocess
+import html, os, re, datetime, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://moivozvrat.ru"
@@ -429,7 +429,10 @@ def jsonstr(s):
 def lastmod(path):
     """Дата последнего изменения страницы: из git, а для ещё не сохранённых правок — сегодня."""
     git = lambda *a: subprocess.run(["git", "-C", ROOT, *a, "--", path], capture_output=True, text=True).stdout.strip()
-    return (not git("status", "--porcelain") and git("log", "-1", "--format=%cs")) or datetime.date.today().isoformat()
+    changed = (not git("status", "--porcelain") and git("log", "-1", "--format=%cs")) or datetime.date.today().isoformat()
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:  # статью готовят заранее, поэтому дата в разметке может быть позже
+        marked = re.search(r'"dateModified":"([\d-]+)"', f.read())
+    return max(changed, marked[1]) if marked else changed
 
 def main():
     for p in PAGES:
