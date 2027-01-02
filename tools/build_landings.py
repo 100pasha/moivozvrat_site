@@ -6,12 +6,14 @@
 Тексты страниц правятся в списке PAGES ниже, после правки — запустить скрипт снова.
 """
 import html, os, re, datetime, subprocess
+from page_details import DETAILS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://moivozvrat.ru"
 COUNTER = "114915150"
 TG = "https://t.me/moivozvrat_bot"
 E = html.escape
+MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
 # Яндекс: адреса с рекламными метками — та же страница. Остальные поисковики строку пропускают.
 CLEAN_PARAM = "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid"
 
@@ -292,6 +294,17 @@ NAV_GROUPS = {
 NAV_GROUPS["dop"] = [("dopuslugi/pomosch-ryadom", "«Помощь рядом»"), ("dopuslugi/pravokard", "«Правокард»"), ("dopuslugi/vtb-maksimum-vygody", "«Максимум выгоды» ВТБ"), ("dopuslugi/komissiya-za-strakhovanie", "Комиссия за страхование"), ("dopuslugi/ring-siti", "«Ринг-Сити»"), ("dopuslugi/pomosch-na-dorogah", "Помощь на дорогах и GAP"), ("dopuslugi/nezavisimaya-garantiya", "Независимая гарантия")]
 GROUP_TITLE = {"situation": "Другие ситуации", "bank": "Ваш банк", "insurer": "Ваша страховая", "dop": "Другие навязанные услуги"}
 
+def nb(s):
+    """Неразрывные пробелы внутри сумм и перед ₽."""
+    return re.sub(r"(?<=\d) (?=\d{3}(?!\d)|₽)", "\u00a0", s)
+
+def details_html(d, r):
+    """Уникальные разделы страницы из page_details.py."""
+    if not d: return ""
+    body = "".join(f'<section class="landing-section lp-text">\n    <div class="section-title"><h2>{E(t)}</h2></div>\n    {re.sub(r"{r:([^}]*)}", lambda m: r(m[1]), nb(h))}\n  </section>\n\n  ' for t, h in d["sections"])
+    y, m, day = d["date"].split("-")
+    return body + f'<p class="lp-updated">Обновлено <time datetime="{d["date"]}">{int(day)} {MONTHS[int(m) - 1]} {y} года</time>. Это общая информация, а не решение банка или страховой: сверяйте условия со своим договором.</p>\n\n  '
+
 def render(p):
     slug = p["slug"]; depth = slug.count("/") + 1; r = lambda x: rel(depth, x)
     pl = "lp_" + slug.replace("/", "_")
@@ -300,7 +313,9 @@ def render(p):
     cases = "".join(f'<div class="case-card"><h3>{E(t)}</h3><p>{E(d)}</p></div>' for t, d in p["cases"])
     steps = "".join(f"<li><div><h3>{E(t)}</h3><p>{E(d)}</p></div></li>" for t, d in STEPS)
     trust = "".join(f"<div><strong>{E(a)}</strong><span>{E(b)}</span></div>" for a, b in TRUST)
-    faq_items = p["faq"] + COMMON_FAQ
+    d = DETAILS.get(slug)
+    faq_items = ([(q, nb(a)) for q, a in d["faq"]] if d else []) + p["faq"] + COMMON_FAQ
+    page_ld = f'\n  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebPage","url":"{url}","dateModified":"{d["date"]}"}}</script>' if d else ""
     faq = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in faq_items)
     blog = "".join(f'<a href="{r(h)}"><span>{E(t)}</span><span class="cta-arrow" aria-hidden="true">→</span></a>' for t, h in p["blog"])
     grp = NAV_GROUPS[p["kind"]]
@@ -335,7 +350,7 @@ def render(p):
   <script defer src="{r("static/metrika.js")}" data-counter="{COUNTER}"></script>
   <script defer src="{r("static/calc.js")}"></script>
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{faq_ld}]}}</script>
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Главная","item":"{SITE}/"}},{{"@type":"ListItem","position":2,"name":{jsonstr(p["title"])},"item":"{url}"}}]}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Главная","item":"{SITE}/"}},{{"@type":"ListItem","position":2,"name":{jsonstr(p["title"])},"item":"{url}"}}]}}</script>{page_ld}
 </head>
 <body>
 <header class="site-header wrap">
@@ -372,7 +387,7 @@ def render(p):
     <p class="lp-warn">Не уверены, какой у вас договор? Пришлите фото документов — бот сам определит вид страхования или услуги, адресата и сроки.</p>
   </section>
 
-  <section id="how" class="landing-section process">
+  {details_html(d, r)}<section id="how" class="landing-section process">
     <div class="section-title"><h2>Как это работает</h2><p>Всё делает ИИ-помощник в Telegram или Max — без звонков и ожидания.</p></div>
     <div class="process-layout">
       <ol class="steps">{steps}</ol>
